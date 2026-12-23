@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gst-analysis-engine"
+version = "1.0.0"
+description = "Reusable analysis engine for GSTR-3B return PDFs with JSON, PDF and Excel output."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+dependencies = ["PyMuPDF>=1.23", "reportlab>=4.0,<5.0", "XlsxWriter>=3.1"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "openpyxl>=3.1"]
+
+[project.scripts]
+gst-analysis = "gst_analysis_engine.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["gst_analysis_engine*"]
+
+[tool.setuptools.package-data]
+gst_analysis_engine = ["reports/assets/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
