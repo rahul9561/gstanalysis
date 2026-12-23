@@ -16,12 +16,13 @@ import pymupdf
 
 from .exceptions import (InvalidPDFError, ParseError, PasswordRequiredError, ScannedPDFError,
                          UnsupportedDocumentError)
-from .reference import GSTIN_RE, MONTH_NAMES, parse_period
+from .reference import GSTIN_RE, MONTH_NAMES, gstin_checksum_ok, parse_period
 
 if hasattr(pymupdf, "no_recommend_layout"):  # otherwise find_tables() prints a notice to stdout
     pymupdf.no_recommend_layout()
 
 WATERMARK_MIN_SIZE = 40
+_GSTIN_ANYWHERE = re.compile(r"(?=(\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]{3}))")
 HEADS = ("igst", "cgst", "sgst", "cess")
 HEAD_NAMES = {"igst": "Integrated tax", "cgst": "Central tax", "sgst": "State/UT tax", "cess": "Cess"}
 _VALUE_HEADS = ("taxable_value", *HEADS)
@@ -270,10 +271,11 @@ def parse_gstr3b(data: bytes, source: str = "document.pdf", password: str | None
 
     gstin = info.get("gstin", "").replace(" ", "")
     if not GSTIN_RE.fullmatch(gstin):
-        match = GSTIN_RE.search(text)
-        if not match:
+        # Page text has no spaces ("supplier03ABCDE1234F1Z52(a)"), so word boundaries never match:
+        # try every position and keep the first candidate whose check character is right.
+        gstin = next((m.group(1) for m in _GSTIN_ANYWHERE.finditer(text) if gstin_checksum_ok(m.group(1))), "")
+        if not gstin:
             raise ParseError(f"{source}: GSTIN not found.")
-        gstin = match.group()
     try:
         start, end = parse_period(info.get("financial_year", ""), info.get("period_label", ""))
     except ValueError as exc:

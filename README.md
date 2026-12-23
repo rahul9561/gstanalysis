@@ -86,9 +86,11 @@ else:
 
 ```python
 from django.http import HttpResponse, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from gst_analysis_engine import GSTAnalyzer, GSTAnalysisError
 
+@csrf_exempt  # API endpoint (Postman, scripts, other servers); drop this if a Django form posts here
 @require_POST
 def analyse_gst(request):
     try:
