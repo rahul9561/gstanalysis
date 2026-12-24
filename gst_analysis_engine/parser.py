@@ -7,6 +7,7 @@ and is reported in ``warnings``; it is never silently taken as zero.
 
 from __future__ import annotations
 
+import inspect
 import re
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -21,6 +22,10 @@ from .reference import GSTIN_RE, MONTH_NAMES, gstin_checksum_ok, parse_period
 if hasattr(pymupdf, "no_recommend_layout"):  # otherwise find_tables() prints a notice to stdout
     pymupdf.no_recommend_layout()
 
+# When the pymupdf_layout package is installed, newer PyMuPDF versions guess table areas from the page layout and
+# merge the separate GSTR-3B tables into one. The form has ruled lines, so always use those.
+_FIND_TABLES = ({"use_layout": False}
+                if "use_layout" in inspect.signature(pymupdf.table.find_tables).parameters else {})
 WATERMARK_MIN_SIZE = 40
 _GSTIN_ANYWHERE = re.compile(r"(?=(\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]{3}))")
 HEADS = ("igst", "cgst", "sgst", "cess")
@@ -216,7 +221,7 @@ def _read(data: bytes, source: str, password: str | None) -> tuple[list[list[str
             chars, seen = _page_chars(page)
             filed |= seen
             text.append("".join(c[2] for c in chars))
-            for table in page.find_tables().tables:
+            for table in page.find_tables(**_FIND_TABLES).tables:
                 rows.extend([_cell_text(chars, cell) for cell in row.cells if cell] for row in table.rows)
     return rows, "\n".join(text), filed
 
