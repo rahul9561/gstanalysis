@@ -1,0 +1,75 @@
+{% extends "gst_web/base.html" %}
+{% load gst_format %}
+{% block title %}GST analysis result{% endblock %}
+{% block content %}
+<p><a href="{% url 'gst_web:index' %}">Analyse other returns</a></p>
+{% if errors %}
+<div class="error" role="alert"><strong>Files not analysed</strong>
+  <ul>{% for e in errors %}<li>{{ e.message }} ({{ e.code }})</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+{% for a in analyses %}
+<section>
+  <h1>{{ a.taxpayer.trade_name|default:a.taxpayer.legal_name }} <span class="tag {{ a.status }}">{{ a.status }}</span></h1>
+  <p class="muted">{{ a.taxpayer.gstin }} · {{ a.taxpayer.legal_name }} · {{ a.taxpayer.state }} ·
+    {{ a.coverage.from|date:"M Y" }} to {{ a.coverage.to|date:"M Y" }}
+    ({{ a.coverage.returns }} return{{ a.coverage.returns|pluralize }})</p>
+  <p>
+    <a class="button" href="{% url 'gst_web:download' batch_id a.taxpayer.gstin 'pdf' %}">PDF report</a>
+    <a class="button" href="{% url 'gst_web:download' batch_id a.taxpayer.gstin 'xlsx' %}">Excel</a>
+    <a class="button" href="{% url 'gst_web:download' batch_id a.taxpayer.gstin 'json' %}">JSON</a>
+  </p>
+  {% if a.warnings %}
+  <div class="error"><strong>Reading warnings</strong>
+    <ul>{% for w in a.warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  {% with s=a.summary %}
+  <dl class="panel figures">
+    <div><dt>Total outward supplies</dt><dd>{{ s.total_outward_supplies|inr }}</dd></div>
+    <div><dt>Monthly average</dt><dd>{{ s.monthly_average_supplies|inr }}</dd></div>
+    <div><dt>Output tax</dt><dd>{{ s.output_tax.total|inr }}</dd></div>
+    <div><dt>Net ITC</dt><dd>{{ s.itc_net.total|inr }}</dd></div>
+    <div><dt>ITC to output tax</dt><dd>{{ s.itc_to_output_tax_pct|pct }}</dd></div>
+    <div><dt>Tax paid in cash</dt><dd>{{ s.paid_in_cash|inr }}</dd></div>
+    <div><dt>Interest paid</dt><dd>{{ s.interest_paid|inr }}</dd></div>
+    <div><dt>Late fee paid</dt><dd>{{ s.late_fee_paid|inr }}</dd></div>
+    <div><dt>Returns on time / late</dt><dd>{{ s.returns_on_time }} / {{ s.returns_late }}</dd></div>
+  </dl>
+  {% endwith %}
+
+  <h2>Period-wise</h2>
+  <div class="scroll"><table>
+    <tr><th>Period</th><th class="num">Supplies</th><th class="num">Growth</th><th class="num">Output tax</th>
+      <th class="num">Net ITC</th><th class="num">Cash</th><th>Filed on</th><th>Filing</th></tr>
+    {% for p in a.periods %}
+    <tr><td>{{ p.period }}</td><td class="num">{{ p.total_outward_supplies|inr }}</td>
+      <td class="num">{{ p.growth_pct|growth }}</td><td class="num">{{ p.output_tax.total|inr }}</td>
+      <td class="num">{{ p.itc_net.total|inr }}</td><td class="num">{{ p.paid_in_cash|inr }}</td>
+      <td>{{ p.filing.filed_on|date:"d M Y"|default:"–" }}</td>
+      <td><span class="tag {{ p.filing.status }}">{{ p.filing.status }}</span></td></tr>
+    {% endfor %}
+  </table></div>
+
+  <h2>Observations</h2>
+  <div class="scroll"><table>
+    {% for o in a.observations %}
+    <tr><td><span class="tag {{ o.severity }}">{{ o.severity }}</span></td>
+      <td><strong>{{ o.title }}</strong><br><span class="muted">{{ o.detail }}</span></td></tr>
+    {% endfor %}
+  </table></div>
+
+  <h2>Checks</h2>
+  <div class="scroll"><table>
+    <tr><th>Period</th><th>Check</th><th>Result</th></tr>
+    {% for c in a.checks %}
+    <tr><td>{{ c.period }}</td>
+      <td>{{ c.title }}{% if c.detail %}<br><span class="muted">{{ c.detail }}</span>{% endif %}</td>
+      <td><span class="tag {{ c.status }}">{{ c.status }}</span></td></tr>
+    {% endfor %}
+  </table></div>
+</section>
+{% endfor %}
+{% endblock %}

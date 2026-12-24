@@ -1,0 +1,34 @@
+{% extends "gst_web/base.html" %}
+{% block content %}
+<h1>GST analysis</h1>
+<p class="muted">Reads GSTR-3B return PDFs from the GST portal. Files are processed on this machine.</p>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<form class="panel" method="post" action="{% url 'gst_web:analyse' %}" enctype="multipart/form-data">
+  {% csrf_token %}
+  <h2>Upload returns</h2>
+  <label>GSTR-3B PDFs <input type="file" name="files" accept="application/pdf,.pdf" multiple required></label>
+  <label>PDF password, if any <input type="password" name="password" autocomplete="off"></label>
+  <button>Analyse uploads</button>
+</form>
+
+<form class="panel" method="post" action="{% url 'gst_web:analyse' %}">
+  {% csrf_token %}
+  <input type="hidden" name="source" value="input">
+  <h2>Input folder</h2>
+  {% if input_files %}
+  <ul>{% for name in input_files %}<li>{{ name }}</li>{% endfor %}</ul>
+  <button>Analyse input folder</button>
+  {% else %}
+  <p class="muted">There are no PDFs in the input folder.</p>
+  {% endif %}
+</form>
+<script>
+  for (const form of document.forms) form.addEventListener("submit", () => {
+    const button = form.querySelector("button");
+    button.disabled = true;
+    button.textContent = "Analysing…";
+  });
+  addEventListener("pageshow", (event) => { if (event.persisted) location.reload(); });
+</script>
+{% endblock %}

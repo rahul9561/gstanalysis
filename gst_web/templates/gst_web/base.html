@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}GST analysis{% endblock %}</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --ink:#1d2733; --muted:#5b6776; --line:#d9dfe6; --brand:#17457a; --bg:#f5f7f9; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 "Segoe UI",system-ui,sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:28px 0 8px; }
+  a { color:var(--brand); }
+  p { margin:6px 0; }
+  .muted { color:var(--muted); }
+  .panel { background:#fff; border:1px solid var(--line); border-radius:6px; padding:18px; margin:16px 0; }
+  .panel h2 { margin-top:0; }
+  button, .button { display:inline-block; background:var(--brand); color:#fff; border:0; border-radius:4px;
+    padding:9px 16px; font:inherit; text-decoration:none; cursor:pointer; }
+  button:disabled { opacity:.6; cursor:wait; }
+  label { display:block; margin:0 0 12px; }
+  input { display:block; margin-top:4px; font:inherit; max-width:100%; }
+  .error { background:#fdecea; border:1px solid #e9b4ae; border-radius:6px; padding:10px 14px; margin:16px 0; }
+  .figures { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
+  .figures dt { color:var(--muted); font-size:13px; }
+  .figures dd { margin:0; font-size:19px; font-weight:600; }
+  .scroll { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:6px; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { padding:8px 12px; text-align:left; border-bottom:1px solid var(--line); }
+  tr:last-child td { border-bottom:0; }
+  th { font-size:13px; color:var(--muted); }
+  th.num, td.num { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .tag { font-size:12px; font-weight:600; padding:2px 8px; border-radius:4px; background:#e6eaef; white-space:nowrap; }
+  .VERIFIED, .PASS, .POSITIVE, .ON_TIME { background:#dff3e4; color:#17602c; }
+  .REQUIRES_REVIEW, .FAIL, .HIGH, .LATE { background:#fbdedb; color:#8f1f14; }
+  .MEDIUM { background:#fdeecb; color:#744c00; }
+</style>
+</head>
+<body><main>{% block content %}{% endblock %}</main></body>
+</html>

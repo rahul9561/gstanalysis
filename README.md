@@ -46,6 +46,30 @@ python -m gst_analysis_engine april.pdf may.pdf --out reports --formats json,exc
 The exit code is `0` when every file was analysed and `1` when any file failed. Files that fail are listed with
 the reason, and the remaining files are still analysed.
 
+## Web pages (Django)
+
+```powershell
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/ and upload returns, or press **Analyse input folder** to use the PDFs in `input/`.
+The result page shows the analysis and has PDF, Excel and JSON downloads. No database or `migrate` is needed;
+results stay in memory for one hour and are lost when the server restarts.
+
+| Address | Use |
+|---|---|
+| `GET /` | Upload form and input folder |
+| `POST /analyse/` | Form target; goes to `/results/<id>/` |
+| `POST /api/analyse/` | API: send `files` (and `password`), get `{"results": [...], "errors": [...]}` |
+| `POST /api/analyse/?format=pdf` | API: get the PDF report (`excel` for Excel); one GSTIN only |
+
+```powershell
+curl.exe -F "files=@june.pdf" -F "files=@september.pdf" http://127.0.0.1:8000/api/analyse/
+```
+
+There is no login, so keep it on your own machine. Before hosting it, add a login and set `DJANGO_DEBUG=0`,
+`DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`.
+
 ## Use it in another project
 
 ### Python
@@ -196,6 +220,8 @@ gst_analysis_engine/
   pipeline.py     GSTAnalyzer and the result object
   reference.py    states, due dates, GSTIN rules
   reports/        Excel and PDF writers, fonts and logo
+gst_site/         Django settings
+gst_web/          Django pages and API
 tests/            automated tests
 input/  output/   your files (kept out of git)
 ```
